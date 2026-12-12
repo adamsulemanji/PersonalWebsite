@@ -4,12 +4,17 @@ The visual system for [adamsulemanji.com](https://adamsulemanji.com). This is th
 source of truth for adding pages/components while keeping the site visually
 consistent. It describes what is **actually implemented**, not an aspiration.
 
-Stack: Next.js 15 (App Router, static export) · Tailwind CSS 3 · Framer Motion ·
+Stack: Next.js 15 (App Router, static export) · Tailwind CSS 3 · CSS animations ·
 next-themes · react-icons + lucide-react.
 
 Photos in `public/images` are pre-optimized WebP (max 1600px wide) — run
 `node scripts/optimize-images.mjs` (in `frontend/`) after adding new ones and
 reference the `.webp` file.
+
+Add collage photos to `frontend/src/assets/gallery.json`. Run `npm run build`
+in `frontend/` to export the site and generate 480px and 840px WebP variants
+in `build/gallery/`. Development uses the original photos. Running `next build`
+directly skips the image generation step.
 
 ---
 
@@ -159,8 +164,7 @@ Single-page scroller. Outer padding then a centered, narrower column:
 
 Every homepage section (except the bespoke hero and intro) is wrapped by
 `components/Section.tsx`: a native section with a jump target, a return link, a
-`SectionHeader` eyebrow and an optional subtitle. **Reuse it** rather than
-re-deriving the motion props.
+`SectionHeader` eyebrow and an optional subtitle. Reuse it to keep navigation consistent.
 
 ```tsx
 <Section title="Projects" subtitle="Things I've built">
@@ -225,7 +229,7 @@ The homepage is a **server component**. Only the animated wrappers and the
 genuinely interactive pieces carry `'use client'`; they take their content as
 `children`, which React renders on the server and passes through as finished
 markup. Adding `'use client'` to a component that has no hooks, no event
-handlers and no Framer Motion pulls it — and everything it imports — into the
+handlers pulls it — and everything it imports — into the
 browser bundle for nothing. Check before you add the directive.
 
 Icons: `react-icons` (`Fa*`, `Si*`, `Fi*`) and `lucide-react`. Keep icon usage light.
@@ -238,8 +242,7 @@ Icons: `react-icons` (`Fa*`, `Si*`, `Fi*`) and `lucide-react`. Keep icon usage l
 - **First visit**: an inline `<head>` script in `layout.tsx` seeds the stored theme
   from local time of day (light 8am–8pm) before next-themes reads it — no flash.
   After that, next-themes persists whatever `ThemeToggle` sets.
-- All Framer Motion respects `prefers-reduced-motion` via `MotionProvider`
-  (`<MotionConfig reducedMotion='user'>`) in the layout.
+- The scroll line and carousel respect `prefers-reduced-motion` through media queries.
 - Every color must declare its `dark:` counterpart — never rely on a single value.
 
 ## 7a. Shared style fragments
@@ -282,11 +285,11 @@ Non-negotiable, because these are the ones this site has actually got wrong befo
 
 ## 9. Motion
 
-Framer Motion, kept restrained:
+Use native CSS animations and transitions.
 
 - The introduction and sections render immediately so deep links work before hydration.
 - **Hover**: subtle lift on project cards (`hover:-translate-y-1`), image scale.
-- **Carousel**: horizontal slide via `AnimatePresence`.
+- **Carousel**: horizontal slide via CSS keyframes.
 
 Avoid springy UI everywhere, parallax, animated gradients, or long chained sequences.
 
@@ -327,7 +330,7 @@ Avoid springy UI everywhere, parallax, animated gradients, or long chained seque
 > for everything else. Two-tier uppercase metadata (`tracking-[0.2em]` eyebrows,
 > `tracking-[0.15em]` inline). Neutral cards with thin borders and soft shadows;
 > white-on-color category pills only. Wrap homepage sections in the `Section`
-> component. Restrained Framer Motion (light hover lift).
+> component. Restrained CSS transitions (light hover lift).
 > Preserve desktop layout, stack cleanly on mobile, declare `dark:` for every color.
 > Keep it a server component unless it needs hooks or handlers, rely on the global
 > `:focus-visible` outline rather than per-component rings, and give anything

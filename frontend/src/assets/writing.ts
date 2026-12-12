@@ -65,7 +65,7 @@ That "completely unnecessary" is the point. I wanted to learn CDK properly, and 
 
 - **Framework**: Next.js 15 (App Router), TypeScript, statically exported
 - **Styling**: Tailwind, no component library and no webfont — the system font stack
-- **Motion**: Framer Motion for the entrance animations and the image carousel
+- **Motion**: CSS animations for the scroll line and image carousel
 - **Hosting**: S3 + CloudFront, fronted by a Route 53 alias
 - **Infra**: AWS CDK, with a CodePipeline that builds from this repo on push to \`main\`
 - **Analytics**: CloudWatch RUM, with a light wrapper so components can declare events as data attributes

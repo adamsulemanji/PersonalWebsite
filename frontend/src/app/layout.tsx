@@ -4,7 +4,6 @@ import '../styles/globals.css';
 export { metadata, viewport } from './metadata';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import RumProvider from '@/components/RumProvider';
-import MotionProvider from '@/components/MotionProvider';
 import JsonLd from '@/components/JsonLd';
 import Footer from '@/components/Footer';
 import { abs, siteDescription, siteName, siteUrl } from '@/lib/site';
@@ -55,18 +54,16 @@ export default function RootLayout({
           enableSystem={false}
         >
           <RumProvider>
-            <MotionProvider>
-              <a
-                href='#main'
-                className='sr-only rounded-md border border-gray-300 bg-background px-4 py-2 text-sm focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 dark:border-gray-600'
-              >
-                Skip to content
-              </a>
-              <div className='w-full max-w-[1200px]'>
-                <main id='main'>{children}</main>
-                <Footer />
-              </div>
-            </MotionProvider>
+            <a
+              href='#main'
+              className='sr-only rounded-md border border-gray-300 bg-background px-4 py-2 text-sm focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 dark:border-gray-600'
+            >
+              Skip to content
+            </a>
+            <div className='w-full max-w-[1200px]'>
+              <main id='main'>{children}</main>
+              <Footer />
+            </div>
           </RumProvider>
         </ThemeProvider>
       </body>

@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTheme } from 'next-themes';
 import { ArrowUpRight, X } from 'lucide-react';
 import RouteMap from '@/components/RouteMap';
-import RunDetail from '@/components/RunDetail';
+import dynamic from 'next/dynamic';
 import { analyticsAttributes } from '@/lib/analytics';
 import { formatDate } from '@/lib/format';
 import { feet, formatDuration, formatPace, miles } from '@/lib/runs';
@@ -14,6 +14,14 @@ import type { Run } from '@/lib/runs';
 import { metaLabel, underlineLink } from '@/lib/styles';
 import { socials } from '@/assets/socials';
 import '../styles/runs.css';
+
+const RunDetail = dynamic(() => import('@/components/RunDetail'), {
+  loading: () => (
+    <p role='status' className='p-6'>
+      Loading run details…
+    </p>
+  ),
+});
 
 const RUN_COUNT = 3;
 const STRAVA_PROFILE =
@@ -119,6 +127,7 @@ function RunDialog({
       onClick={(event) => {
         if (event.target === event.currentTarget) ref.current?.close();
       }}
+      aria-label={run?.name}
       aria-labelledby={run ? `run-${run.id}-title` : undefined}
       className='run-dialog m-auto max-h-[calc(100dvh-2rem)] w-[min(52rem,calc(100%-2rem))] overflow-y-auto overscroll-contain rounded-xl border border-gray-200 bg-background p-0 text-gray-900 shadow-2xl backdrop:bg-black/50 backdrop:backdrop-blur-sm dark:border-gray-700 dark:text-gray-100'
     >

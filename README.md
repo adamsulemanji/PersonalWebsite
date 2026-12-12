@@ -20,7 +20,7 @@ A modern, responsive personal portfolio website built with Next.js and deployed 
   - React 19
   - TypeScript
   - Tailwind CSS 3
-  - Framer Motion
+  - CSS animations and native scroll timelines
 
 - **Infrastructure:**
   - AWS CDK

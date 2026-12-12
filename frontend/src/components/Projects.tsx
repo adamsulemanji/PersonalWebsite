@@ -1,4 +1,3 @@
-import { Fragment } from 'react';
 import Image from 'next/image';
 import { FiArrowUpRight } from 'react-icons/fi';
 
@@ -49,73 +48,32 @@ function VisitLink({ project }: { project: Project }) {
   );
 }
 
-/** Stacked card for small screens: image on top, always-visible details. */
-function MobileCard({ project }: { project: Project }) {
+function ProjectCard({ project }: { project: Project }) {
   return (
-    <div className='overflow-hidden rounded-xl border border-gray-200 shadow-md dark:border-gray-700 lg:hidden'>
-      <div className='relative aspect-[16/10] w-full'>
-        <Image
-          src={project.image}
-          alt={project.title}
-          className='object-cover'
-          fill
-          sizes='100vw'
-        />
-      </div>
-      <div className='space-y-4 bg-gray-100 p-4 text-gray-900 dark:bg-gray-800 dark:text-white'>
-        <div>
+    <article className='group relative overflow-hidden rounded-xl border border-gray-200 bg-gray-100 text-gray-900 shadow-md dark:border-gray-700 dark:bg-gray-800 dark:text-white lg:h-80 lg:shadow-lg lg:transition lg:duration-300 lg:focus-within:-translate-y-1 lg:hover:-translate-y-1'>
+      <div className='lg:absolute lg:inset-0 lg:transition-transform lg:duration-500 lg:ease-out lg:group-focus-within:-translate-y-2/3 lg:group-hover:-translate-y-2/3'>
+        <div className='relative aspect-[16/10] lg:mx-4 lg:mt-4 lg:aspect-auto lg:h-[calc(66.667%-2rem)]'>
+          <Image
+            src={project.image}
+            alt={project.title}
+            fill
+            sizes='(min-width: 1024px) 260px, (min-width: 640px) 50vw, 100vw'
+            className='object-cover lg:rounded-2xl lg:shadow-md'
+          />
+        </div>
+        <div className='px-4 pt-4 lg:pt-8'>
           <h3 className='text-lg font-bold'>{project.title}</h3>
           <CategoryPills project={project} />
         </div>
+      </div>
+      <div className='flex flex-col justify-center gap-4 bg-gray-100 p-4 dark:bg-gray-800 lg:absolute lg:inset-0 lg:translate-y-2/3 lg:gap-3 lg:p-6 lg:opacity-0 lg:transition-all lg:duration-500 lg:ease-out lg:group-focus-within:translate-y-0 lg:group-focus-within:opacity-100 lg:group-hover:translate-y-0 lg:group-hover:opacity-100'>
         <p className='text-sm leading-relaxed text-gray-700 dark:text-white/90'>
           {project.description}
         </p>
         <ProjectDate date={project.date} />
         <VisitLink project={project} />
       </div>
-    </div>
-  );
-}
-
-/** Fixed-height card for large screens; hover/focus slides up a detail panel. */
-function DesktopCard({ project }: { project: Project }) {
-  return (
-    <div className='group relative hidden h-80 w-full overflow-hidden rounded-xl border border-gray-200 bg-gray-100 text-gray-900 shadow-lg transition-all duration-300 focus-within:-translate-y-1 focus-within:shadow-2xl hover:-translate-y-1 hover:shadow-2xl dark:border-gray-700 dark:bg-gray-800 dark:text-white lg:block'>
-      <div className='absolute inset-0 opacity-0 transition-opacity duration-300 group-focus-within:opacity-100 group-hover:opacity-100'>
-        <div className='absolute inset-0 bg-gradient-to-b from-black/5 via-transparent to-transparent dark:from-white/5' />
-      </div>
-      <div className='absolute inset-0 flex flex-col transition-transform duration-500 ease-out group-focus-within:-translate-y-2/3 group-hover:-translate-y-2/3'>
-        <div className='relative h-2/3 w-full p-4'>
-          <Image
-            src={project.image}
-            alt={project.title}
-            className='h-full w-full rounded-2xl object-cover object-center shadow-md transition-shadow duration-300 group-hover:shadow-xl'
-            width={500}
-            height={500}
-            sizes='33vw'
-          />
-          <div className='absolute inset-4 rounded-2xl border border-black/10 dark:border-white/15' />
-        </div>
-        <div className='flex-1 p-4'>
-          <h3 className='text-lg font-bold text-gray-900 drop-shadow-sm transition-colors duration-300 group-hover:text-gray-700 dark:text-white dark:group-hover:text-white/90'>
-            {project.title}
-          </h3>
-          <CategoryPills project={project} />
-        </div>
-      </div>
-
-      {/* Detail panel: revealed on hover, and on focus-within so the
-          "Visit" link is reachable by keyboard. */}
-      <div className='absolute inset-0 mt-4 flex translate-y-2/3 transform flex-col justify-center bg-gray-100 p-6 opacity-0 transition-all duration-500 ease-out group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:translate-y-0 group-hover:opacity-100 dark:bg-gray-800'>
-        <div className='space-y-3'>
-          <p className='text-sm leading-relaxed text-gray-700 dark:text-white/90'>
-            {project.description}
-          </p>
-          <ProjectDate date={project.date} />
-          <VisitLink project={project} />
-        </div>
-      </div>
-    </div>
+    </article>
   );
 }
 
@@ -123,10 +81,7 @@ export default function Projects() {
   return (
     <div className='grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3'>
       {projects.map((project) => (
-        <Fragment key={project.title}>
-          <MobileCard project={project} />
-          <DesktopCard project={project} />
-        </Fragment>
+        <ProjectCard key={project.title} project={project} />
       ))}
     </div>
   );

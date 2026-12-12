@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import type { Run } from '@/lib/runs';
 
 // The route is drawn as SVG over a hand-placed grid of raster tiles: no map
@@ -99,7 +100,10 @@ export default function RouteMap({
   width?: number;
   height?: number;
 }) {
-  const { zoom, tiles, path, start, end } = layoutMap(route, width, height);
+  const { zoom, tiles, path, start, end } = useMemo(
+    () => layoutMap(route, width, height),
+    [route, width, height]
+  );
 
   return (
     <div

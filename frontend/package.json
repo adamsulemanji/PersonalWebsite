@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build",
+    "postbuild": "node scripts/gallery-images.mjs",
     "start": "next start",
     "lint": "next lint",
     "format:check": "prettier --check .",
@@ -14,7 +15,6 @@
   },
   "dependencies": {
     "aws-rum-web": "^3.1.0",
-    "framer-motion": "^12.6.3",
     "lucide-react": "^0.456.0",
     "next": "15.5.18",
     "next-themes": "^0.4.6",

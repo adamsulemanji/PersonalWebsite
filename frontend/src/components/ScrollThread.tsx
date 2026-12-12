@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { motion, useReducedMotion, useScroll } from 'framer-motion';
+import { useState, useEffect, useRef } from 'react';
+import { useMediaQuery } from '@/lib/useViewport';
 
 type Point = [number, number];
 
@@ -50,14 +50,13 @@ export default function ScrollThread({
   /** Element whose children are the sections the thread runs alongside. */
   containerId: string;
 }) {
-  const reduceMotion = useReducedMotion();
-  // Bind the draw directly to scroll progress (already rAF-synced) so the line
-  // tracks the scroll position 1:1 — a spring here just adds lag and stepping.
-  const { scrollYProgress } = useScroll();
-
+  const desktop = useMediaQuery('(min-width: 768px)');
+  const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const line = useRef<SVGPathElement>(null);
   const [geometry, setGeometry] = useState<ThreadGeometry | null>(null);
 
   useEffect(() => {
+    if (!desktop) return;
     // By id, not a ref, so the page owning the sections can stay server-side.
     const container = document.getElementById(containerId);
     const outer = container?.parentElement;
@@ -105,14 +104,40 @@ export default function ScrollThread({
       setGeometry({ path: roundedPath(points, 160), width, height });
     };
 
-    measure();
     const observer = new ResizeObserver(measure);
     observer.observe(outer);
     observer.observe(container);
     return () => observer.disconnect();
-  }, [containerId]);
+  }, [containerId, desktop]);
 
-  if (!geometry) return null;
+  // Browsers without scroll timelines only need one stroke update per frame.
+  useEffect(() => {
+    const path = line.current;
+    if (!path || reduced || CSS.supports('animation-timeline: scroll(root)'))
+      return;
+    let frame = 0;
+    const draw = () => {
+      frame = 0;
+      const range = document.documentElement.scrollHeight - window.innerHeight;
+      const progress =
+        range > 0 ? Math.min(1, Math.max(0, window.scrollY / range)) : 0;
+      path.style.strokeDashoffset = String(1 - progress);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(draw);
+    };
+    draw();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    return () => {
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      cancelAnimationFrame(frame);
+      path.style.removeProperty('stroke-dashoffset');
+    };
+  }, [desktop, geometry, reduced]);
+
+  if (!desktop || !geometry) return null;
 
   const sharedPath = {
     d: geometry.path,
@@ -125,7 +150,7 @@ export default function ScrollThread({
 
   return (
     // Isolate this onto its own compositor layer (translateZ + will-change) and
-    // contain its painting. Animating `pathLength` repaints the stroke every
+    // contain its painting. Animating the dash offset repaints the stroke every
     // scroll frame; without isolation that invalidates the shared layer and
     // re-rasterizes the page content sitting above it — the source of the lag.
     <div
@@ -140,10 +165,12 @@ export default function ScrollThread({
         {/* Faint full-length track so the path reads even before scrolling. */}
         <path {...sharedPath} className='opacity-[0.1]' />
         {/* Accent stroke that fills in with scroll progress. */}
-        <motion.path
+        <path
+          ref={line}
+          pathLength={1}
+          strokeDasharray='1'
           {...sharedPath}
-          className='opacity-60'
-          style={{ pathLength: reduceMotion ? 1 : scrollYProgress }}
+          className='scroll-thread opacity-60'
         />
       </svg>
     </div>

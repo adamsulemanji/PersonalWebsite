@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
-import { useInView } from 'framer-motion';
+import { useEffect, useState } from 'react';
+import { useVisibility } from './useViewport';
 
 /** Fetch once near the viewport, with a bounded wait and an explicit retry. */
 export function useActivityFeed<T>(url: string) {
-  const placeholder = useRef<HTMLDivElement>(null);
-  const visible = useInView(placeholder, { once: true, margin: '600px' });
+  const { ref: placeholder, visible } = useVisibility({
+    once: true,
+    margin: '600px',
+  });
   const [items, setItems] = useState<T[]>([]);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>(
     'loading'

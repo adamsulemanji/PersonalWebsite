@@ -1,13 +1,8 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
-import {
-  motion,
-  AnimatePresence,
-  useReducedMotion,
-  useInView,
-} from 'framer-motion';
+import { useMediaQuery, useVisibility } from '@/lib/useViewport';
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 
 import { pictures } from '@/assets/images';
@@ -18,14 +13,13 @@ const controlButton =
   'rounded-full bg-white/70 p-2 text-gray-900 shadow backdrop-blur-sm transition hover:bg-white dark:bg-black/50 dark:text-white dark:hover:bg-black/80';
 
 export default function PictureCarousel() {
-  const carousel = useRef<HTMLDivElement>(null);
-  const inView = useInView(carousel);
+  const { ref: carousel, visible: inView } = useVisibility();
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState(1);
   const [playing, setPlaying] = useState(true);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
 
   // Announce only visitor-driven changes, or autoplay interrupts screen readers.
   const [announce, setAnnounce] = useState(false);
@@ -48,12 +42,6 @@ export default function PictureCarousel() {
     return () => clearTimeout(timer);
   }, [autoplayActive, step, index]);
 
-  const variants = {
-    enter: (dir: number) => ({ x: dir > 0 ? '100%' : '-100%', opacity: 0 }),
-    center: { x: 0, opacity: 1 },
-    exit: (dir: number) => ({ x: dir > 0 ? '-100%' : '100%', opacity: 0 }),
-  };
-
   return (
     <div
       className='relative mx-auto max-w-xl'
@@ -67,29 +55,21 @@ export default function PictureCarousel() {
       onBlurCapture={() => setFocused(false)}
     >
       <div className='relative aspect-[4/3] overflow-hidden rounded-2xl'>
-        <AnimatePresence custom={direction} mode='popLayout'>
-          <motion.div
-            key={index}
-            custom={direction}
-            variants={variants}
-            initial='enter'
-            animate='center'
-            exit='exit'
-            transition={{ duration: 0.5, ease: 'easeInOut' }}
-            className='absolute inset-0'
-            role='group'
-            aria-roledescription='slide'
-            aria-label={`${index + 1} of ${pictures.length}`}
-          >
-            <Image
-              src={pictures[index].src}
-              alt={pictures[index].alt}
-              fill
-              className='object-cover'
-              sizes='(max-width: 768px) 100vw, 672px'
-            />
-          </motion.div>
-        </AnimatePresence>
+        <div
+          key={index}
+          className={`absolute inset-0 ${direction > 0 ? 'slide-next' : 'slide-prev'}`}
+          role='group'
+          aria-roledescription='slide'
+          aria-label={`${index + 1} of ${pictures.length}`}
+        >
+          <Image
+            src={pictures[index].src}
+            alt={pictures[index].alt}
+            fill
+            className='object-cover'
+            sizes='(max-width: 768px) 100vw, 672px'
+          />
+        </div>
 
         <div className='absolute inset-0 flex items-center justify-between px-3'>
           <button

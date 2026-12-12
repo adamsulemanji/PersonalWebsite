@@ -56,3 +56,39 @@
 .accent {
   color: var(--main);
 }
+
+@keyframes draw-thread {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes show-slide {
+  from {
+    opacity: 0;
+    transform: translateX(var(--slide-start));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll(root)) {
+    .scroll-thread {
+      animation: draw-thread linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+
+  .slide-prev {
+    --slide-start: -100%;
+  }
+  .slide-next {
+    --slide-start: 100%;
+  }
+  .slide-next,
+  .slide-prev {
+    animation: show-slide 0.5s ease-in-out;
+  }
+}
