@@ -1,4 +1,5 @@
 import * as cdk from "aws-cdk-lib";
+import { runInNewContext } from "node:vm";
 import { Match, Template } from "aws-cdk-lib/assertions";
 
 import { FrontendConstruct } from "../lib/cloudfront";
@@ -22,6 +23,46 @@ describe("website infrastructure", () => {
     frontendConstruct: frontend,
   });
   const template = Template.fromStack(stack);
+
+  function edgeHandler(name: string) {
+    const functions = template.findResources("AWS::CloudFront::Function");
+    const id = Object.keys(functions).find((key) => key.includes(name));
+    if (!id) throw new Error(`Missing edge function: ${name}`);
+    return runInNewContext(`${functions[id].Properties.FunctionCode}\nhandler`);
+  }
+
+  test("www preserves encoded, repeated and empty parameters", () => {
+    const redirect = edgeHandler("WwwRedirectFunction");
+    const request = {
+      uri: "/writing/",
+      querystring: {
+        tag: {
+          value: "a%26b",
+          multiValue: [{ value: "a%26b" }, { value: "c" }],
+        },
+        preview: { value: "" },
+      },
+    };
+    expect(redirect({ request }).headers.location.value).toBe(
+      "https://adamsulemanji.com/writing/?tag=a%26b&tag=c&preview=",
+    );
+    expect(
+      redirect({ request: { uri: "/", querystring: {} } }).headers.location
+        .value,
+    ).toBe("https://adamsulemanji.com/");
+  });
+
+  test.each([
+    ["/", "/index.html"],
+    ["/writing/post/", "/writing/post/index.html"],
+    ["/v1.0/post", "/v1.0/post/index.html"],
+    ["/feed.xml", "/feed.xml"],
+    ["/_next/static/app.js", "/_next/static/app.js"],
+  ])("routes %s to its exported object", (uri, expected) => {
+    expect(edgeHandler("DirectoryIndexRewrite")({ request: { uri } }).uri).toBe(
+      expected,
+    );
+  });
 
   test("keeps the site private, encrypted, and recoverable", () => {
     template.hasResourceProperties("AWS::S3::Bucket", {

@@ -1,5 +1,7 @@
 'use client';
 
+import { useActivityFeed } from '@/lib/useActivityFeed';
+
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTheme } from 'next-themes';
 import { ArrowUpRight, X } from 'lucide-react';
@@ -156,43 +158,38 @@ function RunsSkeleton() {
 export default function RecentRuns() {
   const { resolvedTheme } = useTheme();
   const dark = resolvedTheme === 'dark';
-  const [runs, setRuns] = useState<Run[]>([]);
   const [openRun, setOpenRun] = useState<Run | null>(null);
-  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>(
-    'loading'
-  );
   const closeRun = useCallback(() => setOpenRun(null), []);
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    async function loadRuns() {
-      try {
-        const response = await fetch(API_URL, { signal: controller.signal });
-        if (!response.ok)
-          throw new Error(`Runs API returned ${response.status}`);
-        const data: unknown = await response.json();
-        setRuns(Array.isArray(data) ? (data as Run[]) : []);
-        setStatus('ready');
-      } catch (error) {
-        if (error instanceof DOMException && error.name === 'AbortError')
-          return;
-        setStatus('error');
-      }
-    }
-
-    void loadRuns();
-    return () => controller.abort();
-  }, []);
-
-  if (status === 'loading') return <RunsSkeleton />;
+  const {
+    placeholder,
+    items: runs,
+    status,
+    retry,
+  } = useActivityFeed<Run>(API_URL);
+  if (status === 'loading')
+    return (
+      <div ref={placeholder} role='status'>
+        <RunsSkeleton />
+      </div>
+    );
 
   if (status === 'error' || runs.length === 0) {
     return (
-      <p className='text-sm text-gray-500 dark:text-gray-400'>
-        {status === 'error'
-          ? 'Unable to load runs right now. Check back later.'
-          : 'No recent runs to show.'}
+      <p role='status' className='text-sm text-gray-600 dark:text-gray-300'>
+        {status === 'error' ? (
+          <>
+            Unable to load runs.{' '}
+            <button
+              type='button'
+              onClick={retry}
+              className='underline underline-offset-4'
+            >
+              Try again
+            </button>
+          </>
+        ) : (
+          'No recent runs to show.'
+        )}
       </p>
     );
   }

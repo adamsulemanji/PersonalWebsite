@@ -56,7 +56,3 @@
 .accent {
   color: var(--main);
 }
-
-.accent-bar {
-  background-color: var(--main);
-}

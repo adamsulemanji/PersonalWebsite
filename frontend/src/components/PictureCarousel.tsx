@@ -1,8 +1,13 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import Image from 'next/image';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import {
+  motion,
+  AnimatePresence,
+  useReducedMotion,
+  useInView,
+} from 'framer-motion';
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 
 import { pictures } from '@/assets/images';
@@ -13,11 +18,13 @@ const controlButton =
   'rounded-full bg-white/70 p-2 text-gray-900 shadow backdrop-blur-sm transition hover:bg-white dark:bg-black/50 dark:text-white dark:hover:bg-black/80';
 
 export default function PictureCarousel() {
+  const carousel = useRef<HTMLDivElement>(null);
+  const inView = useInView(carousel);
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState(1);
-  // `playing` is the visitor's choice; `suspended` is hover/focus.
   const [playing, setPlaying] = useState(true);
-  const [suspended, setSuspended] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
   const reduceMotion = useReducedMotion();
 
   // Announce only visitor-driven changes, or autoplay interrupts screen readers.
@@ -25,13 +32,14 @@ export default function PictureCarousel() {
   const step = useCallback((delta: number, manual: boolean) => {
     setDirection(delta);
     setIndex((i) => (i + delta + pictures.length) % pictures.length);
-    if (manual) setAnnounce(true);
+    setAnnounce(manual);
   }, []);
 
   const prev = useCallback(() => step(-1, true), [step]);
   const next = useCallback(() => step(1, true), [step]);
 
-  const autoplayActive = playing && !suspended && !reduceMotion;
+  const autoplayActive =
+    playing && inView && !hovered && !focused && !reduceMotion;
 
   // Re-armed on each `index` change, so a manual step gets a full interval.
   useEffect(() => {
@@ -49,13 +57,14 @@ export default function PictureCarousel() {
   return (
     <div
       className='relative mx-auto max-w-xl'
+      ref={carousel}
       role='group'
       aria-roledescription='carousel'
       aria-label='Photos of Adam'
-      onMouseEnter={() => setSuspended(true)}
-      onMouseLeave={() => setSuspended(false)}
-      onFocusCapture={() => setSuspended(true)}
-      onBlurCapture={() => setSuspended(false)}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocusCapture={() => setFocused(true)}
+      onBlurCapture={() => setFocused(false)}
     >
       <div className='relative aspect-[4/3] overflow-hidden rounded-2xl'>
         <AnimatePresence custom={direction} mode='popLayout'>
@@ -78,7 +87,6 @@ export default function PictureCarousel() {
               fill
               className='object-cover'
               sizes='(max-width: 768px) 100vw, 672px'
-              priority={index === 0}
             />
           </motion.div>
         </AnimatePresence>

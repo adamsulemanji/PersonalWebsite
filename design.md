@@ -51,7 +51,7 @@ These are plain hex custom properties. In `tailwind.config.ts` they map to
 There is exactly **one** accent. Use it sparingly, in this order of preference:
 
 1. The trailing period in display titles — `<span className='accent'>.</span>`
-2. The hero underline bar — `.accent-bar`
+2. The short rule beside the location and the contents arrows
 3. Thin borders / underline emphasis / selected states
 
 Do **not** use the accent for large backgrounds, full card fills, or layout blocks.
@@ -62,7 +62,7 @@ Color comes almost entirely from Tailwind grays. Use these exact pairings:
 
 | Role                  | Class                                  |
 | --------------------- | -------------------------------------- |
-| Eyebrow / muted meta  | `text-gray-400 dark:text-gray-500`     |
+| Eyebrow / muted meta  | `text-gray-600 dark:text-gray-400`     |
 | Body copy             | `text-gray-600 dark:text-gray-300`     |
 | Secondary copy        | `text-gray-700 dark:text-gray-200`     |
 | Strong / headings     | `text-gray-900 dark:text-white`        |
@@ -98,7 +98,7 @@ Two voices only.
 Hero and major headings. Tailwind's default serif stack via `font-serif`.
 
 - Always `font-serif font-light` with generous line height.
-- Hero: `text-4xl sm:text-6xl md:text-7xl` (name itself goes larger).
+- Hero: `text-5xl sm:text-7xl lg:text-8xl` (name in bold).
 - Page / post titles: `text-3xl font-light sm:text-4xl`.
 
 ```tsx
@@ -118,10 +118,10 @@ stack — no webfont is loaded.
 This is a deliberate system, not an inconsistency:
 
 - **Section eyebrows** (the label above each section, 404 label, "Back" link):
-  `text-xs uppercase tracking-[0.2em] text-gray-400 dark:text-gray-500`
+  `text-xs uppercase tracking-[0.2em] text-gray-600 dark:text-gray-400`
   → implemented once in `SectionHeader`.
 - **Inline metadata** (dates, captions, highlight labels):
-  `text-xs uppercase tracking-[0.15em] text-gray-400 dark:text-gray-500`.
+  `text-xs uppercase tracking-[0.15em] text-gray-600 dark:text-gray-400`.
 
 Avoid: all-caps body text, heavy tracking elsewhere, serif on metadata.
 
@@ -158,7 +158,7 @@ Single-page scroller. Outer padding then a centered, narrower column:
 ### The `Section` wrapper
 
 Every homepage section (except the bespoke hero and intro) is wrapped by
-`components/Section.tsx`: a fade-in-on-scroll `motion.div` with a
+`components/Section.tsx`: a native section with a jump target, a return link, a
 `SectionHeader` eyebrow and an optional subtitle. **Reuse it** rather than
 re-deriving the motion props.
 
@@ -204,8 +204,8 @@ their default export. The homepage (`components/HomePage.tsx`, rendered by
 | Component           | Client? | Role                                                        |
 | ------------------- | ------- | ----------------------------------------------------------- |
 | `SectionHeader`     | server  | Uppercase section eyebrow (the `0.2em` tier).               |
-| `Section`           | client  | Fade-in section wrapper: eyebrow + subtitle + content.      |
-| `Hero`              | client  | `HeroTitle` + `FadeIn` — the intro's animated wrappers.     |
+| `Section`           | server  | Linked section with eyebrow, subtitle and content.          |
+| `Hero`              | server  | Intro and responsive table of contents.                     |
 | `SocialLinks`       | server  | Icon row over `assets/socials.ts`; ends with `ThemeToggle`. |
 | `PictureCarousel`   | client  | Auto-advancing image slider over `assets/images.ts`.        |
 | `ScrollThread`      | client  | Accent line that draws itself down the page on scroll.      |
@@ -284,8 +284,7 @@ Non-negotiable, because these are the ones this site has actually got wrong befo
 
 Framer Motion, kept restrained:
 
-- **Entrance**: opacity (and small `x`/`y`) on load for the hero and intro.
-- **On scroll**: `whileInView={{ opacity: 1 }}` with `viewport={{ once: true, margin: '-100px' }}` (the `Section` default).
+- The introduction and sections render immediately so deep links work before hydration.
 - **Hover**: subtle lift on project cards (`hover:-translate-y-1`), image scale.
 - **Carousel**: horizontal slide via `AnimatePresence`.
 
@@ -328,7 +327,7 @@ Avoid springy UI everywhere, parallax, animated gradients, or long chained seque
 > for everything else. Two-tier uppercase metadata (`tracking-[0.2em]` eyebrows,
 > `tracking-[0.15em]` inline). Neutral cards with thin borders and soft shadows;
 > white-on-color category pills only. Wrap homepage sections in the `Section`
-> component. Restrained Framer Motion (fade-in on scroll, light hover lift).
+> component. Restrained Framer Motion (light hover lift).
 > Preserve desktop layout, stack cleanly on mobile, declare `dark:` for every color.
 > Keep it a server component unless it needs hooks or handlers, rely on the global
 > `:focus-visible` outline rather than per-component rings, and give anything

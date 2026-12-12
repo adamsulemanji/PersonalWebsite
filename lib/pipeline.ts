@@ -48,8 +48,8 @@ export class Pipeline extends cdk.Stack {
         version: "0.2",
         phases: {
           install: {
-            runtimeVersions: {
-              nodejs: "20",
+            "runtime-versions": {
+              nodejs: "22",
             },
             commands: ["npm ci"],
           },
@@ -63,7 +63,7 @@ export class Pipeline extends cdk.Stack {
           build: {
             commands: [
               "npm test -- --runInBand",
-              "npx --no-install cdk synth -o dist",
+              "npx --no-install cdk synth --no-lookups -o dist",
             ],
           },
         },
@@ -77,50 +77,8 @@ export class Pipeline extends cdk.Stack {
       }),
     });
 
-    // Scoped down from the previous s3:* + resources:["*"] blanket grant.
-    // CDK synth only needs to read/write the bootstrap bucket and assume CDK roles.
-    synthProject.addToRolePolicy(
-      new iam.PolicyStatement({
-        actions: [
-          "cloudformation:DescribeStacks",
-          "cloudformation:CreateChangeSet",
-          "cloudformation:ExecuteChangeSet",
-          "cloudformation:DeleteChangeSet",
-          "cloudformation:DescribeChangeSet",
-          "cloudformation:GetTemplate",
-        ],
-        resources: [
-          `arn:aws:cloudformation:*:*:stack/CDKToolkit/*`,
-          `arn:aws:cloudformation:*:*:stack/PersonalWebsiteStack/*`,
-          `arn:aws:cloudformation:*:*:stack/PersonalWebsitePipeline/*`,
-        ],
-      }),
-    );
-    synthProject.addToRolePolicy(
-      new iam.PolicyStatement({
-        actions: [
-          "s3:GetObject",
-          "s3:PutObject",
-          "s3:ListBucket",
-          "s3:GetBucketLocation",
-          "s3:AbortMultipartUpload",
-        ],
-        resources: ["arn:aws:s3:::cdk-*"],
-      }),
-    );
-    synthProject.addToRolePolicy(
-      new iam.PolicyStatement({
-        actions: ["sts:AssumeRole"],
-        resources: ["arn:aws:iam::*:role/cdk-*"],
-      }),
-    );
-    synthProject.addToRolePolicy(
-      new iam.PolicyStatement({
-        actions: ["iam:PassRole"],
-        resources: ["arn:aws:iam::*:role/cdk-*"],
-      }),
-    );
-
+    // Hosted zone context is checked in. Synthesis needs no deployment
+    // permissions and should fail if a new lookup has not been reviewed.
     // ********** SYNTH ACTION **********
     const synthAction = new codepipeline_actions.CodeBuildAction({
       actionName: "CDK_Synth",
@@ -155,8 +113,8 @@ export class Pipeline extends cdk.Stack {
           version: "0.2",
           phases: {
             install: {
-              runtimeVersions: {
-                nodejs: "20",
+              "runtime-versions": {
+                nodejs: "22",
               },
               commands: ["cd frontend", "npm ci"],
             },
@@ -283,6 +241,7 @@ export class Pipeline extends cdk.Stack {
           phases: {
             build: {
               commands: [
+                "test -s index.html && test -s 404/index.html && test -d _next/static",
                 `aws s3 sync . ${bucketUrl} --exclude "*" --include "_next/static/*" --cache-control "public,max-age=31536000,immutable" --only-show-errors`,
                 `aws s3 sync . ${bucketUrl} --exclude "_next/static/*" --exclude "*.html" --exclude "*.xml" --exclude "*.txt" --exclude "*.webmanifest" --cache-control "public,max-age=86400" --only-show-errors`,
                 `aws s3 sync . ${bucketUrl} --exclude "*" --include "*.html" --include "*.xml" --include "*.txt" --include "*.webmanifest" --cache-control "public,max-age=0,must-revalidate" --delete --only-show-errors`,

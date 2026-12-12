@@ -10,8 +10,8 @@ export const underlineLink =
 
 /** Section eyebrow label — the `0.2em` uppercase tier. */
 export const sectionLabel =
-  'text-xs uppercase tracking-[0.2em] text-gray-400 dark:text-gray-500';
+  'text-xs uppercase tracking-[0.2em] text-gray-600 dark:text-gray-400';
 
 /** Inline metadata (dates, captions, field labels) — the `0.15em` tier. */
 export const metaLabel =
-  'text-xs uppercase tracking-[0.15em] text-gray-400 dark:text-gray-500';
+  'text-xs uppercase tracking-[0.15em] text-gray-600 dark:text-gray-400';

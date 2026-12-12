@@ -8,13 +8,12 @@ import Writing from '@/components/Writing';
 import MovieList from '@/components/MovieList';
 import RecentRuns from '@/components/RecentRuns';
 import Section from '@/components/Section';
-import SocialLinks from '@/components/SocialLinks';
 import PictureCarousel from '@/components/PictureCarousel';
 import PhotoCollage from '@/components/PhotoCollage';
 import ScrollThread from '@/components/ScrollThread';
 import FreshnessLabel from '@/components/FreshnessLabel';
-import { FadeIn, HeroTitle } from '@/components/Hero';
-import { metaLabel, underlineLink } from '@/lib/styles';
+import Hero from '@/components/Hero';
+import { metaLabel } from '@/lib/styles';
 
 const CONTENT_ID = 'page-content';
 
@@ -27,11 +26,9 @@ const highlights = [
   },
 ];
 
-const companyLink = `text-gray-900 dark:text-white ${underlineLink}`;
 const bodyCopy =
   'max-w-2xl space-y-4 text-[15px] leading-7 text-gray-600 dark:text-gray-300 sm:text-base';
 
-/** Server component: `HeroTitle`, `FadeIn` and `Section` are the only client islands. */
 export default function HomePage() {
   return (
     <div className='relative w-full px-6 pb-32 pt-16 sm:px-12 sm:pt-24 md:px-20'>
@@ -40,65 +37,10 @@ export default function HomePage() {
         id={CONTENT_ID}
         className='relative z-10 mx-auto flex w-full max-w-4xl flex-col gap-24'
       >
-        <HeroTitle />
-
-        {/* Intro text + links */}
-        <FadeIn delay={1}>
-          <div className={bodyCopy}>
-            <p>
-              I&apos;m a Software Engineer at{' '}
-              <a
-                href='https://aws.amazon.com/security-incident-response/'
-                target='_blank'
-                rel='noopener noreferrer'
-                className={companyLink}
-              >
-                Amazon Web Services
-              </a>{' '}
-              in Seattle, WA on the Security Incident Response team. Before
-              this, I built systems for the payments processing flow at Amazon,
-              and before that I worked on SageMaker AI — model customization
-              with AI agents, human-in-the-loop labeling, and Mechanical Turk.
-              My philosophy is to build in order to learn and make the lives of
-              people around me easier.
-            </p>
-            <p>
-              I&apos;ve previously worked at{' '}
-              <a
-                href='https://www.amazon.com'
-                target='_blank'
-                rel='noopener noreferrer'
-                className={companyLink}
-              >
-                Amazon.com
-              </a>{' '}
-              building crossborder software,{' '}
-              <a
-                href='https://www.goldmansachs.com'
-                target='_blank'
-                rel='noopener noreferrer'
-                className={companyLink}
-              >
-                Goldman Sachs
-              </a>{' '}
-              determining market risk, and{' '}
-              <a
-                href='https://www.pwc.com'
-                target='_blank'
-                rel='noopener noreferrer'
-                className={companyLink}
-              >
-                PricewaterhouseCoopers
-              </a>{' '}
-              helping non-profits.
-            </p>
-          </div>
-
-          <SocialLinks />
-        </FadeIn>
+        <Hero />
 
         {/* Now */}
-        <Section title='Now' id='section-now'>
+        <Section title='Now'>
           <div className={bodyCopy}>
             <p>
               Ramping up on a new team in AWS Security Incident Response after
@@ -192,11 +134,7 @@ export default function HomePage() {
         </Section>
 
         {/* Experience */}
-        <Section
-          title='Experience'
-          subtitle="Where I've worked"
-          id='section-experience'
-        >
+        <Section title='Experience' subtitle="Where I've worked">
           <Experience />
         </Section>
 
@@ -212,11 +150,7 @@ export default function HomePage() {
         </Section>
 
         {/* Writing */}
-        <Section
-          title='Writing'
-          subtitle='Occasional notes and essays'
-          id='section-writing'
-        >
+        <Section title='Writing' subtitle='Occasional notes and essays'>
           <Writing />
         </Section>
 

@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useActivityFeed } from '@/lib/useActivityFeed';
+
 import Image from 'next/image';
 import { analyticsAttributes } from '@/lib/analytics';
 import '../styles/movie.css';
@@ -133,48 +134,36 @@ function MovieListSkeleton() {
 }
 
 export default function MovieList() {
-  const [movies, setMovies] = useState<Movie[]>([]);
-  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>(
-    'loading'
-  );
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    async function loadMovies() {
-      try {
-        const response = await fetch(API_URL, { signal: controller.signal });
-        if (!response.ok)
-          throw new Error(`Movie API returned ${response.status}`);
-
-        const data: unknown = await response.json();
-        setMovies(Array.isArray(data) ? (data as Movie[]) : []);
-        setStatus('ready');
-      } catch (error) {
-        if (error instanceof DOMException && error.name === 'AbortError')
-          return;
-        setStatus('error');
-      }
-    }
-
-    void loadMovies();
-    return () => controller.abort();
-  }, []);
-
-  if (status === 'loading') return <MovieListSkeleton />;
-
-  if (status === 'error') {
+  const {
+    placeholder,
+    items: movies,
+    status,
+    retry,
+  } = useActivityFeed<Movie>(API_URL);
+  if (status === 'loading')
     return (
-      <p className='text-sm text-gray-500 dark:text-gray-400'>
-        Unable to load movies right now. Check back later.
-      </p>
+      <div ref={placeholder} role='status'>
+        <MovieListSkeleton />
+      </div>
     );
-  }
 
-  if (movies.length === 0) {
+  if (status === 'error' || movies.length === 0) {
     return (
-      <p className='text-sm text-gray-500 dark:text-gray-400'>
-        No recent watches to show.
+      <p role='status' className='text-sm text-gray-600 dark:text-gray-300'>
+        {status === 'error' ? (
+          <>
+            Unable to load movies.{' '}
+            <button
+              type='button'
+              onClick={retry}
+              className='underline underline-offset-4'
+            >
+              Try again
+            </button>
+          </>
+        ) : (
+          'No recent watches to show.'
+        )}
       </p>
     );
   }

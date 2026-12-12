@@ -81,7 +81,8 @@ export class FrontendConstruct extends Construct {
         code: cloudfront.FunctionCode.fromInline(`
           function handler(event) {
             var request = event.request;
-            if (!request.uri.includes('.') && !request.uri.endsWith('/')) {
+            var filename = request.uri.split('/').pop();
+            if (filename && !filename.includes('.')) {
               request.uri = request.uri + "/index.html";
             } else if (request.uri.endsWith('/')) {
               request.uri = request.uri + "index.html";
@@ -98,11 +99,20 @@ export class FrontendConstruct extends Construct {
       {
         code: cloudfront.FunctionCode.fromInline(`
           function handler(event) {
+            var query = event.request.querystring;
+            var params = [];
+            Object.keys(query).forEach(function (key) {
+              var values = query[key].multiValue || [query[key]];
+              values.forEach(function (item) {
+                params.push(key + '=' + item.value);
+              });
+            });
+            var suffix = params.length ? '?' + params.join('&') : '';
             return {
               statusCode: 301,
               statusDescription: 'Moved Permanently',
               headers: {
-                location: { value: 'https://${domainName}' + event.request.uri }
+                location: { value: 'https://${domainName}' + event.request.uri + suffix }
               }
             };
           }`),

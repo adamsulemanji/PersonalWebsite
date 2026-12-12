@@ -25,7 +25,7 @@ const icons: Record<string, ReactNode> = {
 
 export default function SocialLinks() {
   return (
-    <ul className='mt-8 flex list-none flex-wrap items-center gap-5 p-0 text-xl text-gray-500 dark:text-gray-400'>
+    <ul className='mt-8 flex list-none flex-wrap items-center gap-2 p-0 text-xl text-gray-500 dark:text-gray-400'>
       {socials.map((social) => {
         const isExternal = social.href.startsWith('http');
         return (
@@ -35,7 +35,7 @@ export default function SocialLinks() {
               {...(isExternal
                 ? { target: '_blank', rel: 'noopener noreferrer' }
                 : {})}
-              className={`block rounded transition-colors hover:text-gray-900 dark:hover:text-white ${
+              className={`flex min-h-9 min-w-9 items-center justify-center rounded transition-colors hover:text-gray-900 dark:hover:text-white ${
                 social.text ? 'text-sm' : ''
               }`}
               aria-label={social.label}
