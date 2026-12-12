@@ -56,7 +56,7 @@ These are plain hex custom properties. In `tailwind.config.ts` they map to
 There is exactly **one** accent. Use it sparingly, in this order of preference:
 
 1. The trailing period in display titles — `<span className='accent'>.</span>`
-2. The short rule beside the location and the contents arrows
+2. The short rule beside the location and the active section tick
 3. Thin borders / underline emphasis / selected states
 
 Do **not** use the accent for large backgrounds, full card fills, or layout blocks.
@@ -209,9 +209,10 @@ their default export. The homepage (`components/HomePage.tsx`, rendered by
 | ------------------- | ------- | ----------------------------------------------------------- |
 | `SectionHeader`     | server  | Uppercase section eyebrow (the `0.2em` tier).               |
 | `Section`           | server  | Linked section with eyebrow, subtitle and content.          |
-| `Hero`              | server  | Intro and responsive table of contents.                     |
+| `Hero`              | server  | Introduction and social links.                              |
 | `SocialLinks`       | server  | Icon row over `assets/socials.ts`; ends with `ThemeToggle`. |
 | `PictureCarousel`   | client  | Auto-advancing image slider over `assets/images.ts`.        |
+| `SectionTicks`      | client  | Right-edge links with a longer tick for the active section. |
 | `ScrollThread`      | client  | Accent line that draws itself down the page on scroll.      |
 | `ThemeToggle`       | client  | Sun/Moon manual light↔dark toggle.                          |
 | `FreshnessLabel`    | client  | "Updated …" stamp, badged once it passes 4 months.          |

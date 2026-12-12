@@ -12,6 +12,7 @@ import PictureCarousel from '@/components/PictureCarousel';
 import PhotoCollage from '@/components/PhotoCollage';
 import ScrollThread from '@/components/ScrollThread';
 import FreshnessLabel from '@/components/FreshnessLabel';
+import SectionTicks from '@/components/SectionTicks';
 import Hero from '@/components/Hero';
 import { metaLabel } from '@/lib/styles';
 
@@ -32,6 +33,7 @@ const bodyCopy =
 export default function HomePage() {
   return (
     <div className='relative w-full px-6 pb-32 pt-16 sm:px-12 sm:pt-24 md:px-20'>
+      <SectionTicks />
       <ScrollThread containerId={CONTENT_ID} />
       <div
         id={CONTENT_ID}
