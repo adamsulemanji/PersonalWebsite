@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const sections = [
   'Intro',
@@ -18,10 +18,70 @@ const sections = [
 
 const ids = sections.map((title) => `section-${title.toLowerCase()}`);
 
+// Measure position in tick spacings. Keep velocity when the destination
+// changes mid-glide so fast scrolling doesn't restart an easing curve.
+function createCursor(element: HTMLSpanElement) {
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let position = 0;
+  let velocity = 0;
+  let target = -1;
+  let frame = 0;
+  let lastTime = 0;
+
+  const paint = () => {
+    element.style.transform = `translate3d(0, ${position * 100}%, 0)`;
+  };
+  const settle = () => {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    position = target;
+    velocity = 0;
+    paint();
+  };
+  const advance = (time: number) => {
+    const dt = Math.max(0, time - lastTime) / 1000;
+    lastTime = time;
+    // Exact critically damped spring step, independent of refresh rate.
+    const rate = 18;
+    const offset = position - target;
+    const slope = velocity + rate * offset;
+    const decay = Math.exp(-rate * dt);
+    position = target + (offset + slope * dt) * decay;
+    velocity = (velocity - rate * slope * dt) * decay;
+    if (Math.abs(position - target) < 0.002 && Math.abs(velocity) < 0.04) {
+      settle();
+      return;
+    }
+    paint();
+    frame = requestAnimationFrame(advance);
+  };
+
+  reduced.addEventListener('change', settle);
+  return {
+    move(index: number) {
+      if (target === index) return;
+      const initial = target === -1;
+      target = index;
+      if (initial || reduced.matches) return settle();
+      if (!frame) {
+        lastTime = performance.now();
+        frame = requestAnimationFrame(advance);
+      }
+    },
+    dispose() {
+      cancelAnimationFrame(frame);
+      reduced.removeEventListener('change', settle);
+    },
+  };
+}
+
 export default function SectionTicks() {
   const [active, setActive] = useState(0);
+  const cursorRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
+    if (!cursorRef.current) return;
+    const cursor = createCursor(cursorRef.current);
     const targets = ids.map((id) => document.getElementById(id));
     let starts: number[] = [];
     let bottom = 0;
@@ -34,6 +94,7 @@ export default function SectionTicks() {
       if (y < bottom - 1) {
         while (index > 0 && starts[index] > y + marker) index--;
       }
+      cursor.move(index);
       setActive(index);
     };
     const measure = () => {
@@ -54,6 +115,7 @@ export default function SectionTicks() {
     window.addEventListener('scroll', track, { passive: true });
     window.addEventListener('resize', measure);
     return () => {
+      cursor.dispose();
       observer.disconnect();
       window.removeEventListener('scroll', track);
       window.removeEventListener('resize', measure);
@@ -87,9 +149,9 @@ export default function SectionTicks() {
       ))}
       {/* Move a single accent between ticks as the reader crosses sections. */}
       <span
+        ref={cursorRef}
         aria-hidden
-        className='tick-cursor pointer-events-none absolute right-1 top-0 flex h-6 w-4 items-center sm:w-8'
-        style={{ transform: `translateY(${active * 100}%)` }}
+        className='pointer-events-none absolute right-1 top-0 flex h-6 w-4 items-center sm:w-8'
       >
         <span className='h-0.5 w-full rounded-full bg-main' />
       </span>
