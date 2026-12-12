@@ -52,9 +52,54 @@
   }
 }
 
-/* Accent helpers — the trailing period in display titles and the hero bar. */
 .accent {
   color: var(--main);
+}
+
+.tick-label {
+  opacity: 0;
+  transform: translateX(6px);
+}
+
+.tick-mark {
+  transform: scaleX(0.35);
+}
+
+/* Avoid leaving a hover label behind after a tap on a touchscreen. */
+@media (hover: hover) {
+  .section-tick:hover .tick-label {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .section-tick:hover .tick-mark {
+    transform: scaleX(0.75);
+  }
+}
+
+.section-tick:focus-visible .tick-label {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.section-tick:focus-visible .tick-mark {
+  transform: scaleX(0.75);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tick-cursor {
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .tick-mark {
+    transition: transform 180ms ease-out;
+  }
+
+  .tick-label {
+    transition:
+      opacity 140ms ease-out,
+      transform 180ms ease-out;
+  }
 }
 
 @keyframes draw-thread {

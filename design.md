@@ -212,7 +212,7 @@ their default export. The homepage (`components/HomePage.tsx`, rendered by
 | `Hero`              | server  | Introduction and social links.                              |
 | `SocialLinks`       | server  | Icon row over `assets/socials.ts`; ends with `ThemeToggle`. |
 | `PictureCarousel`   | client  | Auto-advancing image slider over `assets/images.ts`.        |
-| `SectionTicks`      | client  | Right-edge links with a longer tick for the active section. |
+| `SectionTicks`      | client  | Right-edge links show labels on hover or keyboard focus.    |
 | `ScrollThread`      | client  | Accent line that draws itself down the page on scroll.      |
 | `ThemeToggle`       | client  | Sun/Moon manual light↔dark toggle.                          |
 | `FreshnessLabel`    | client  | "Updated …" stamp, badged once it passes 4 months.          |
@@ -289,6 +289,8 @@ Non-negotiable, because these are the ones this site has actually got wrong befo
 Use native CSS animations and transitions.
 
 - The introduction and sections render immediately so deep links work before hydration.
+- The accent tick glides between sections. Hover or focus reveals one label.
+  Reduced motion disables both transitions and smooth anchor scrolling.
 - **Hover**: subtle lift on project cards (`hover:-translate-y-1`), image scale.
 - **Carousel**: horizontal slide via CSS keyframes.
 

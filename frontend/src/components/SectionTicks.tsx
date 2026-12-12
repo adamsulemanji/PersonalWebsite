@@ -71,14 +71,28 @@ export default function SectionTicks() {
           href={`#${ids[index]}`}
           aria-label={title}
           aria-current={active === index ? 'location' : undefined}
-          className='group flex h-6 w-6 items-center justify-end rounded-sm pr-1 sm:w-10'
+          className='section-tick relative flex h-6 w-6 items-center justify-end rounded-sm pr-1 sm:w-10'
         >
           <span
             aria-hidden
-            className={`h-0.5 w-4 origin-right rounded-full transition-transform duration-200 motion-reduce:transition-none sm:w-8 ${active === index ? 'scale-x-100 bg-main' : 'scale-x-[0.35] bg-gray-400 group-hover:scale-x-[0.7] group-focus-visible:scale-x-[0.7] dark:bg-gray-500'}`}
+            className='tick-label pointer-events-none absolute right-full mr-2 whitespace-nowrap rounded-md border border-border bg-background px-2.5 py-1 text-xs font-medium text-foreground shadow-sm'
+          >
+            {title}
+          </span>
+          <span
+            aria-hidden
+            className='tick-mark h-0.5 w-4 origin-right rounded-full bg-gray-400 dark:bg-gray-500 sm:w-8'
           />
         </a>
       ))}
+      {/* Move a single accent between ticks as the reader crosses sections. */}
+      <span
+        aria-hidden
+        className='tick-cursor pointer-events-none absolute right-1 top-0 flex h-6 w-4 items-center sm:w-8'
+        style={{ transform: `translateY(${active * 100}%)` }}
+      >
+        <span className='h-0.5 w-full rounded-full bg-main' />
+      </span>
     </nav>
   );
 }
