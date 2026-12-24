@@ -9,4 +9,4 @@ async function gate(){const locked=await get('nav.json');const read=async k=>{co
 // ask for the password first, then start the 3D view (or say why it can't start)
 gate().then(async j=>{nav=j;let ok=false;try{ok=!!document.createElement('canvas').getContext('webgl2')}catch{}
  if(!ok){$('lt').textContent='This browser can’t show 3D. Try Safari or Chrome with graphics acceleration turned on.';$('lb').parentElement.hidden=true;return}
- await import('./viewer.js?v=3')}).catch(e=>{console.error(e);$('lt').textContent='The page didn’t load. Check your connection, then reload.'});
+ await import('./viewer.js?v=4')}).catch(e=>{console.error(e);$('lt').textContent='The page didn’t load. Check your connection, then reload.'});
