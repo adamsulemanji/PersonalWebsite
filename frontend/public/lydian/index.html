@@ -1,10 +1,6 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><base href="/lydian/"><title>Apartment in 3D</title>
-<meta name="description" content="Walk through a one-bedroom apartment in 3D.">
+<html lang="en" data-salt="1cade9f26666db1a457e7427da3b779d"><head><meta charset="utf-8"><base href="/lydian/"><title>Private page</title>
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex"><meta name="referrer" content="no-referrer">
-<meta property="og:title" content="Apartment in 3D">
-<meta property="og:description" content="Walk through a one-bedroom apartment in 3D.">
-<meta property="og:image" content="https://adamsulemanji.com/lydian/preview.jpg">
 <link rel="icon" href="icon.svg">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <style>
@@ -27,7 +23,7 @@ h1{font-size:19px;font-weight:700;margin:0;line-height:1.1;pointer-events:none;t
 #hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 62px);background:var(--panel);padding:9px 15px;border-radius:12px;color:var(--ink);transition:opacity .4s;pointer-events:none;max-width:calc(100vw - 28px);text-align:center}#hint.off{opacity:0}
 #stick{position:fixed;left:max(20px,env(safe-area-inset-left));bottom:calc(max(14px,env(safe-area-inset-bottom)) + 66px);width:104px;height:104px;border-radius:50%;background:#23251b80;border:1.5px solid var(--line);display:none;touch-action:none}#stick i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:var(--ink);opacity:.85}
 #lab{position:fixed;inset:0;pointer-events:none;overflow:hidden}#lab div{position:absolute;left:0;top:0;text-align:center;font-weight:700;font-size:14px;line-height:1.15;color:#fff;text-shadow:0 0 5px #000c,0 1px 2px #000c;white-space:nowrap}#lab div span{display:block;font-weight:500;font-size:13px}#lab .m{background:var(--hot);color:#1d1408;text-shadow:none;padding:4px 9px;border-radius:8px}
-#load{position:fixed;inset:0;background:var(--bg);display:grid;place-content:center;justify-items:center;gap:16px;text-align:center;padding:24px;transition:opacity .5s}#load.off{opacity:0;pointer-events:none}#load b{font-size:34px;font-weight:700;line-height:1.05}#load p{margin:0;color:var(--dim)}#load .t{width:220px;height:6px;border-radius:3px;background:#ffffff1f;overflow:hidden}#load .t i{display:block;height:100%;width:0;background:var(--hot)}
+#load{position:fixed;inset:0;background:var(--bg);display:grid;place-content:center;justify-items:center;gap:16px;text-align:center;padding:24px;transition:opacity .5s}#load.off{opacity:0;pointer-events:none}#gate{display:none}#load.locked>:not(#gate){display:none}#load.locked #gate{display:grid;gap:12px;width:min(300px,78vw)}#gate label{font-size:26px;font-weight:700;line-height:1.1;margin-bottom:4px}#gate input{font:inherit;font-size:17px;color:var(--ink);background:#ffffff14;border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px;width:100%}#gate input:focus{outline:2px solid var(--hot);outline-offset:1px}#gate button{background:var(--ink);color:#23251b;font-weight:600;min-height:48px}#gate button:disabled{opacity:.6}#pe{min-height:1.4em}#load b{font-size:34px;font-weight:700;line-height:1.05}#load p{margin:0;color:var(--dim)}#load .t{width:220px;height:6px;border-radius:3px;background:#ffffff1f;overflow:hidden}#load .t i{display:block;height:100%;width:0;background:var(--hot)}
 @media(min-width:700px){#top{flex-wrap:nowrap}#side,#layers{top:84px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
@@ -38,7 +34,7 @@ h1{font-size:19px;font-weight:700;margin:0;line-height:1.1;pointer-events:none;t
 <div class="bar" id="rooms"></div>
 <div id="stick" aria-hidden="true"><i></i></div><div id="hint" class="off" role="status"></div>
 <div id="card"><button class="x" id="cX" aria-label="Close">×</button><b id="cN"></b><p id="cD"></p><div class="r"><button id="cM" aria-pressed="false">Move</button><button id="cL">Turn left</button><button id="cR">Turn right</button><button id="cH">Hide</button><button id="cZ">Reset all</button></div></div>
-<div id="load"><b>Lydian A1</b><p id="lt">Loading the apartment</p><div class="t"><i id="lb"></i></div></div>
+<div id="load"><form id="gate"><label for="pw">This page is private</label><input id="pw" type="password" placeholder="Password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false"><button id="go" type="submit">Open</button><p id="pe" role="alert"></p></form><b>Apartment</b><p id="lt">Loading</p><div class="t"><i id="lb"></i></div></div>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
-<script type="module" src="viewer.js"></script>
+<script type="module" src="viewer.js?v=2"></script>
 </body></html>
