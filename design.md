@@ -234,6 +234,7 @@ handlers pulls it — and everything it imports — into the
 browser bundle for nothing. Check before you add the directive.
 
 Icons: `react-icons` (`Fa*`, `Si*`, `Fi*`) and `lucide-react`. Keep icon usage light.
+No emoji: each `Updates` entry takes a Lucide icon, drawn thin and gray.
 
 ---
 
