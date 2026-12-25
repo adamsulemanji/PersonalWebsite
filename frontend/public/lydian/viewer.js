@@ -4,7 +4,7 @@ import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {Reflector} from 'three/addons/objects/Reflector.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {unlock,get,V_,nav as plan} from './gate.js?v=4';
+import {unlock,get,V_,nav as plan} from './gate.js?v=5';
 // Units are inches. X runs from the bedroom's outer wall to the sofa wall, Z from the windows to the front door.
 T.ShaderChunk.tonemapping_pars_fragment=T.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }','vec3 CustomToneMapping( vec3 color ) { color*=toneMappingExposure; color=color*(color+.055)/(color+.085)*1.03; float p=max(color.r,max(color.g,color.b)); if(p<.72)return color; float d=1.-.72,n=1.-d*d/(p+d-.72); color*=n/p; float g=1.-1./(.12*(p-n)+1.); return mix(color,vec3(n),g); }');
 const $=i=>document.getElementById(i),cv=$('c'),phone=matchMedia('(pointer:coarse)').matches;
@@ -54,7 +54,7 @@ function refl(){for(const o of mirrors){const g=o.geometry.clone();for(const a o
 const GL={on:false},draw=c=>R.render(S,c);let envS=null;
 const BGG=new T.Color('#f0f1ec'),SKYG=new T.Color('#bfe0ee');
 function envs(){if(GL.on&&!envS){const pm=new T.PMREMGenerator(R);envS=pm.fromScene(new RoomEnvironment(),.04).texture;pm.dispose()}S.environment=GL.on?envS:env}
-function look(on){GL.on=!!on;U.game.value=on?1:0;document.documentElement.classList.toggle('real',!on);$('bGame').setAttribute('aria-pressed',!on);const c=mats.get('cap');if(c)c.color.set(on?'#fbfaf6':CAP0);try{localStorage.setItem('apartment-look',on?'studio':'real')}catch{}envs();vis();wake(3)}
+function look(on){GL.on=!!on;U.game.value=on?1:0;document.documentElement.classList.toggle('real',!on);const c=mats.get('cap');if(c)c.color.set(on?'#fbfaf6':CAP0);try{localStorage.setItem('apartment-look',on?'studio':'real')}catch{}envs();vis();wake(3)}
 let CAP0='#4a4541';
 // ---------- views
 const VIEWS=[['Whole apartment',null],['Living room',[226,62,14],[150,42,190],[178,0,88],210],['Desk',[176,60,112],[236,40,152],[215,0,145],130],['Kitchen',[150,62,186],[212,44,338],[195,0,275],200],['Island',[118,62,318],[182,36,220],[154,0,244],150],['Entry',[108,62,232],[124,46,344],[130,0,300],170],['Bedroom',[100,62,136],[30,34,30],[56,0,72],190],['Dresser wall',[84,60,96],[4,34,112],[14,0,110],130],['Closet',[43,62,128],[30,44,220],[34,0,195],160],['Bathroom',[88,62,306],[26,38,334],[46,0,312],150],['Shower',[52,62,322],[24,46,262],[26,0,275],130],['Balcony',[181,62,-12],[190,48,-600],[181,0,-28],160]];
@@ -117,7 +117,7 @@ const up=e=>{ptr.delete(e.pointerId);if(drag){drag=null;save();return}if(!down||
  const h=cast(e,r=>!['cap','sky'].includes(r.u.k));if(!h){pick(null);return}if(meas){measure(h.point.clone());return}const r=h.object.userData.rec;if(mode==='walk'&&(r.name==='Floors'||/rug|mat/i.test(r.name)&&!sel)){pick(null);W_.go=h.point.clone();wake();return}const mn=h.object.userData.mn,ff=Object.keys(FIN).find(k=>FIN[k][1].includes(mn));if(ff&&(r.u.k==='shell'||['gray','upper','quartz'].includes(mn)&&/cabinet|counter|island|vanity/i.test(r.name))){pickFin(ff);return}if(['shell','ceiling'].includes(r.u.k)){pick(null);return}pick(r)};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{if(mode==='walk'){e.preventDefault();const s=-e.deltaY*.06;const x=W_.p.x-Math.sin(W_.yaw)*s,z=W_.p.z-Math.cos(W_.yaw)*s;if(free(x,z)){W_.p.x=x;W_.p.z=z}wake()}},{passive:false});
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='escape'){pick(null);return}if(mode==='walk'&&/^(w|a|s|d|arrow.*)$/.test(k)){W_.key[k]=1;wake();if(k.startsWith('arrow'))e.preventDefault()}});addEventListener('keyup',e=>{delete W_.key[e.key.toLowerCase()]});addEventListener('blur',()=>W_.key={});
+addEventListener('keydown',e=>{if(sims.open)return;const k=e.key.toLowerCase();if(k==='escape'){pick(null);return}if(mode==='walk'&&/^(w|a|s|d|arrow.*)$/.test(k)){W_.key[k]=1;wake();if(k.startsWith('arrow'))e.preventDefault()}});addEventListener('keyup',e=>{delete W_.key[e.key.toLowerCase()]});addEventListener('blur',()=>W_.key={});
 {const s=$('stick'),n=s.firstElementChild;let id=null;const mvs=e=>{const b=s.getBoundingClientRect(),r=b.width/2;let x=(e.clientX-b.left-r)/r,y=(e.clientY-b.top-r)/r;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}W_.mx=x;W_.my=y;n.style.transform=`translate(${x*32}px,${y*32}px)`;wake()};s.addEventListener('pointerdown',e=>{id=e.pointerId;s.setPointerCapture(id);mvs(e)});s.addEventListener('pointermove',e=>{if(e.pointerId===id)mvs(e)});const z=()=>{id=null;W_.mx=W_.my=0;n.style.transform=''};s.addEventListener('pointerup',z);s.addEventListener('pointercancel',z)}
 $('modes').onclick=e=>{const m=e.target.closest('button')?.dataset.m;if(m)setMode(m)};$('rooms').onchange=e=>{pick(null);go(+e.target.value)};
 $('bNight').onclick=()=>{const n=U.night.value?0:1;$('bNight').setAttribute('aria-pressed',!!n);light(n)};
@@ -129,19 +129,49 @@ $('zIn').onclick=()=>zoom(.78);$('zOut').onclick=()=>zoom(1.28);$('zFit').onclic
 $('lF').onchange=e=>{show.F=e.target.checked;pick(null);vis()};$('lS').onchange=e=>{show.S=e.target.checked;pick(null);vis()};$('lD').onchange=e=>{userD=e.target.checked;wake()};
 $('sw').innerHTML=`<button data-c="" aria-label="Original color" title="Original">↺</button>`+PAL.map(([n,c])=>`<button data-c="${c}" aria-label="${n}" title="${n}" style="--c:${c}"></button>`).join('')+'<label title="Any color"><input type="color" id="cI" value="#c65a2a" aria-label="Any color"></label>';
 $('sw').onclick=e=>{const c=e.target.dataset?.c;if(c===undefined)return;push();setCol(cid(),c||null);save();swatches(true);$('cZ').hidden=!(edited||Object.keys(paint).length)};let cT=0;$('cI').oninput=e=>{if(!cT)push();cT=1;setCol(cid(),e.target.value)};$('cI').onchange=()=>{cT=0;save();swatches(true)};$('cC').onclick=()=>swatches($('sw').hidden);
-$('bGame').onclick=()=>{look(!GL.on);if(sel)upd();hint(GL.on?'Studio look':'Realistic look')};
+// Studio retains its own scene, camera, selection and history behind the modal.
+const sims=$('sims'), simsStatus=$('simsStatus'), launch=$('bGame');
+const destinations=['all','living','desk','kitchen','kitchen','entry','bedroom','bedroom','closet','bath','bath','balcony'];
+let loadingSims=false;
+async function openSims(){
+ if(sims.open)return;
+ W_.key={};W_.go=null;W_.mx=0;W_.my=0;
+ sims.showModal();launch.setAttribute('aria-expanded','true');
+ if(sims.querySelector('iframe')||loadingSims)return;
+ loadingSims=true;
+ simsStatus.textContent='Opening the second model…';
+ try{
+  const {shell}=await import('./sims/shell.js?v=1');
+  if(!sims.open)return;
+  const frame=document.createElement('iframe');
+  frame.title='Lydian Studio apartment planner';
+  frame.allow='fullscreen; clipboard-write';
+  frame.referrerPolicy='no-referrer';
+  frame.srcdoc=shell.replace('<body>', '<body data-room="'+(destinations[room]||'all')+'" data-mode="'+mode+'">');
+  sims.append(frame);
+  simsStatus.hidden=true;
+ }catch(error){
+  console.error(error);
+  simsStatus.textContent='Sims Mode could not load. Return to Studio and try again.';
+ }finally{loadingSims=false}
+}
+launch.onclick=openSims;
+$('backStudio').onclick=()=>sims.close();
+sims.addEventListener('close',()=>{
+ launch.setAttribute('aria-expanded','false');launch.focus();size();wake(3);
+});
 $('paint').innerHTML=Object.entries(FIN).map(([k,[n]])=>`<button data-f="${k}">${n}</button>`).join('');$('paint').onclick=e=>{const f=e.target.closest('button')?.dataset.f;if(f){panel(null);pickFin(f)}};
 $('cX').onclick=()=>pick(null);$('cM').onclick=()=>moving(!mvOn);$('cL').onclick=()=>{push();turn(sel,Math.PI/12);save()};$('cR').onclick=()=>{push();turn(sel,-Math.PI/12);save()};$('cH').onclick=()=>{push();for(const k of all(sel))k.hid=true;pick(null);touch();save()};
 $('cZ').onclick=()=>{push();for(const r of nodes){r.n.position.copy(r.home);r.n.quaternion.copy(r.hq);r.yaw=0;r.hid=r.copy!==undefined}edited=false;U.edit.value=0;for(const k of Object.keys(paint))setCol(k,null);vis();sel?.fin?pick(null):pick(sel);save();hint('Everything is back where it was.')};
 $('bUndo').onclick=()=>{const s=undo.pop();if(s)apply(s);for(const b of blobs)place(b);$('bUndo').hidden=!undo.length};
 addEventListener('resize',()=>{size();wake(3)});
 // ---------- loop
-let last=performance.now();function frame(t){const raw=t-last,dt=Math.min(.05,raw/1000);last=t;if(tw.on){tw.t+=Math.min(300,raw);let k=Math.min(1,tw.t/tw.d);k=k*k*(3-2*k);cam.position.lerpVectors(tw.p0,tw.p1,k);oc.target.lerpVectors(tw.a0,tw.a1,k);if(k>=1)tw.on=false;wake()}if(mode==='walk')step(dt);else if(mode==='orbit')oc.update();else po.update();if(hop){hop.t+=dt;const k=Math.min(1,hop.t/.42),y=k<1?Math.abs(Math.sin(k*Math.PI*2))*(1-k)*5:0;for(const q of hop.L)q.n.position.y=q.home.y+y;if(k>=1)hop=null;upd()}if(GL.on&&sel&&!sel.fin){mark.position.y=mark.userData.y+Math.sin(t/260)*1.1;mark.rotation.y=t/900;wake(1)}if(need>0){need--;draw(C);labels()}requestAnimationFrame(frame)}
+let last=performance.now();function frame(t){if(sims.open){last=t;requestAnimationFrame(frame);return}const raw=t-last,dt=Math.min(.05,raw/1000);last=t;if(tw.on){tw.t+=Math.min(300,raw);let k=Math.min(1,tw.t/tw.d);k=k*k*(3-2*k);cam.position.lerpVectors(tw.p0,tw.p1,k);oc.target.lerpVectors(tw.a0,tw.a1,k);if(k>=1)tw.on=false;wake()}if(mode==='walk')step(dt);else if(mode==='orbit')oc.update();else po.update();if(hop){hop.t+=dt;const k=Math.min(1,hop.t/.42),y=k<1?Math.abs(Math.sin(k*Math.PI*2))*(1-k)*5:0;for(const q of hop.L)q.n.position.y=q.home.y+y;if(k>=1)hop=null;upd()}if(GL.on&&sel&&!sel.fin){mark.position.y=mark.userData.y+Math.sin(t/260)*1.1;mark.rotation.y=t/900;wake(1)}if(need>0){need--;draw(C);labels()}requestAnimationFrame(frame)}
 const mgr=new T.LoadingManager();
 // textures arrive encrypted too, so they are unlocked here instead of by the stock image loader
 const pics={isImageBitmapLoader:true,load(u,ok,_,bad){get(u).then(unlock).then(b=>createImageBitmap(new Blob([b],{type:'image/jpeg'}),{premultiplyAlpha:'none',colorSpaceConversion:'none'})).then(ok).catch(bad)}};
 mgr.addHandler(/\.jpg$/,pics);
 async function load(){nav=plan;const r=await fetch('apartment.glb'+V_);if(!r.ok)throw Error(r.status);const tot=+(r.headers.get('content-length')||0)||9.6e6,rd=r.body.getReader(),ch=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;$('lb').style.width=Math.min(100,n/Math.max(tot,n)*100*(tot>n?1:1))+'%';$('lt').textContent=`Loading the apartment, ${(n/1e6).toFixed(1)} MB`}const buf=await unlock(await new Blob(ch).arrayBuffer());$('lt').textContent='Building the rooms';await MeshoptDecoder.ready;const g=await new GLTFLoader(mgr).setMeshoptDecoder(MeshoptDecoder).parseAsync(buf,'');for(const[a,b,x,z]of nav.rooms)addLab([a,b],new T.Vector3(x,4,z)).on=()=>$('lD').checked&&mode!=='walk';
- setup(g);size();mkBlobs();probe();refl();setMode('orbit');cam.position.set(420,700,860);oc.target.set(122,0,176);go(0);try{const s=localStorage.getItem(KEY);if(s)apply(s,1)}catch{}for(const b of blobs)place(b);{const seen=new Set();$('furn').innerHTML=nodes.filter(r=>r.u.k==='item'&&r.copy===undefined&&!/mirror|pull-up|scale|step stool/i.test(r.name)&&!seen.has(r.name)&&seen.add(r.name)).sort((a,b)=>a.name.localeCompare(b.name)).map(r=>`<button data-s="${r.u.id}"></button>`).join('');for(const b of $('furn').children)b.textContent=byId[b.dataset.s].name;$('furn').onclick=e=>{const s=e.target.dataset?.s;if(s)furnish(+s)}}try{look(localStorage.getItem('apartment-look')!=='real')}catch{look(true)}vis();requestAnimationFrame(frame);$('load').classList.add('off')}
+ setup(g);size();mkBlobs();probe();refl();setMode('orbit');cam.position.set(420,700,860);oc.target.set(122,0,176);go(0);try{const s=localStorage.getItem(KEY);if(s)apply(s,1)}catch{}for(const b of blobs)place(b);{const seen=new Set();$('furn').innerHTML=nodes.filter(r=>r.u.k==='item'&&r.copy===undefined&&!/mirror|pull-up|scale|step stool/i.test(r.name)&&!seen.has(r.name)&&seen.add(r.name)).sort((a,b)=>a.name.localeCompare(b.name)).map(r=>`<button data-s="${r.u.id}"></button>`).join('');for(const b of $('furn').children)b.textContent=byId[b.dataset.s].name;$('furn').onclick=e=>{const s=e.target.dataset?.s;if(s)furnish(+s)}}look(true);vis();if(location.hash.startsWith('#sims='))openSims();requestAnimationFrame(frame);$('load').classList.add('off')}
 load().then(()=>{window.__ok=1}).catch(e=>{console.error(e);$('lt').textContent='The 3D model didn’t load. Check your connection, then reload.'});
 if(window.__test)window.V={look,setCol,pickFin,mirrors,byId,T,R,S,cam,U,setMode,go,light,vis,wake,probe,nodes,size,shot:(eye,mtx,f,w,h,mm='walk')=>{if(mode!==mm)setMode(mm);R.setPixelRatio(1);R.setSize(w,h,false);cam.aspect=w/h;cam.fov=f;cam.updateProjectionMatrix();cam.position.set(...eye);if(mtx.length===3)cam.lookAt(...mtx);else{const m=new T.Matrix4().set(...mtx);cam.quaternion.setFromRotationMatrix(m)}cam.updateMatrixWorld();draw(cam);return cv.toDataURL('image/jpeg',.9)}};

@@ -1,0 +1,19 @@
+{
+  "name": "lydian-studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node check.mjs",
+    "publish-assets": "node bake.mjs && node previews.mjs && node build.mjs && node publish.mjs"
+  },
+  "dependencies": {
+    "three": "0.170.0",
+    "fflate": "0.8.2",
+    "lucide": "0.468.0",
+    "@fontsource-variable/dm-sans": "5.2.6",
+    "esbuild": "0.25.5",
+    "@napi-rs/canvas": "0.1.80"
+  }
+}

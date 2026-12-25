@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fafaf8"><meta name="robots" content="noindex,nofollow">
+<title>Lydian Studio · Apartment planner</title>
+<link href="mark.svg" rel="icon"><link rel="preload" href="dm.woff2" as="font" type="font/woff2" crossorigin>
+<link href="style.css" rel="stylesheet">
+</head>
+<body>
+<header>
+<div class="brand"><img src="mark.svg" alt=""><b>Lydian Studio</b></div>
+<nav id="modes" aria-label="View">
+<button data-mode="orbit" class="active"><i data-icon="Box"></i>3D View</button>
+<button data-mode="plan"><i data-icon="PanelsTopLeft"></i>Floor plan</button>
+<button data-mode="walk"><i data-icon="Footprints"></i>Walkthrough</button>
+</nav>
+<div id="actions">
+<button id="undo" aria-label="Undo" title="Undo (Ctrl Z)" disabled><i data-icon="Undo2"></i></button>
+<button id="redo" aria-label="Redo" title="Redo (Ctrl Shift Z)" disabled><i data-icon="Redo2"></i></button>
+<em></em>
+<button id="link" aria-label="Copy design link" title="Copy design link"><i data-icon="Link"></i></button>
+<button id="save" class="primary"><i data-icon="Save"></i><span>Save<span class="long"> design</span></span><i data-icon="ChevronDown"></i></button>
+</div>
+</header>
+<main id="area">
+<canvas id="view" aria-label="3D apartment. Drag to orbit or select a furniture item to edit it." tabindex="0"></canvas>
+<svg id="vectors" xmlns="http://www.w3.org/2000/svg"></svg><div id="labels"></div>
+<div class="tl">
+<button class="float" id="rooms"><i data-icon="House"></i><span>Whole apartment</span><i data-icon="ChevronDown"></i></button>
+</div>
+<div class="tr">
+<button class="float" id="light"><i data-icon="Sun"></i><span>Daylight</span><i data-icon="ChevronDown"></i></button>
+<button class="float" id="expand" title="Fullscreen" aria-label="Fullscreen"><i data-icon="Maximize"></i></button>
+</div>
+<nav class="float" id="tools" aria-label="Editing tools">
+<button data-tool="select" class="active"><i data-icon="MousePointer2"></i>Select</button>
+<button data-tool="add"><i data-icon="Armchair"></i>Furnish</button>
+<button data-tool="finish"><i data-icon="PaintRoller"></i>Finishes</button>
+<button data-tool="measure"><i data-icon="Ruler"></i>Measure</button>
+<button data-tool="layer"><i data-icon="Layers3"></i>Layers</button>
+</nav>
+<div class="bottomleft"><button id="help" title="Controls &amp; model details" class="float" aria-label="Help and model details"><i data-icon="CircleHelp"></i></button>
+<button id="spec">A1<span></span>630 sq ft<i data-icon="Info"></i></button></div>
+<div id="zoom" class="float">
+<button id="plus" title="Zoom in" aria-label="Zoom in"><i data-icon="Plus"></i></button>
+<button id="minus" title="Zoom out" aria-label="Zoom out"><i data-icon="Minus"></i></button><em></em>
+<button id="fit" title="Reset view" aria-label="Reset view"><i data-icon="Scan"></i></button>
+</div>
+<div id="angles" class="float" hidden>
+<button id="prevShot" aria-label="Previous angle"><i data-icon="ArrowLeft"></i></button>
+<select id="shotList" aria-label="Photo angles"></select>
+<button id="nextShot" aria-label="Next angle"><i data-icon="ArrowRight"></i></button></div>
+<div id="guide"></div><div id="pad" hidden></div>
+<div id="measureHint" class="float" hidden></div>
+<div id="drawer" class="float" hidden><div class="drawerHead"><h2></h2><button data-do="close" title="Close" aria-label="Close"><i data-icon="X"></i></button></div><div id="contents"></div></div>
+<div id="pop" class="float" hidden></div>
+<div id="toast" role="status" hidden></div>
+<div id="load"><img src="mark.svg" alt=""><span>Building your apartment…</span></div>
+</main>
+<dialog id="dialog"><div class="drawerHead"><h2></h2><button aria-label="Close" data-do="dismiss"><i data-icon="X"></i></button></div><section></section></dialog>
+<input hidden type="file" id="file" accept=".json,application/json">
+<script type="module" src="studio.js"></script>
+</body></html>
