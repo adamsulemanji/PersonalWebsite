@@ -146,27 +146,9 @@ export default function HomePage() {
           <PhotoCollage />
         </Section>
 
-        {/* Projects */}
-        <Section title='Projects' subtitle="Things I've built">
-          <Projects />
-        </Section>
-
-        {/* Writing */}
-        <Section title='Writing' subtitle='Occasional notes and essays'>
-          <Writing />
-        </Section>
-
         {/* Updates */}
         <Section title='Updates' subtitle='Life updates and things'>
           <Updates />
-        </Section>
-
-        {/* Books */}
-        <Section
-          title='Books'
-          subtitle='Recently read, in progress, or on the list'
-        >
-          <Books />
         </Section>
 
         {/* Movies */}
@@ -177,6 +159,24 @@ export default function HomePage() {
         {/* Running */}
         <Section title='Running' subtitle='Latest miles'>
           <RecentRuns />
+        </Section>
+
+        {/* Books */}
+        <Section
+          title='Books'
+          subtitle='Recently read, in progress, or on the list'
+        >
+          <Books />
+        </Section>
+
+        {/* Writing */}
+        <Section title='Writing' subtitle='Occasional notes and essays'>
+          <Writing />
+        </Section>
+
+        {/* Projects */}
+        <Section title='Projects' subtitle="Things I've built">
+          <Projects />
         </Section>
       </div>
     </div>

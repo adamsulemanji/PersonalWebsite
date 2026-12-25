@@ -1,54 +1,92 @@
-.bookPerspective {
-  perspective: 500px;
+/*
+ * Book card: the book turns to show its pages while the cover swings ajar.
+ * Don't put filter, opacity or overflow on .book: they flatten its 3D children.
+ */
+.book-stage {
+  perspective: 900px;
 }
 
-.bookThreeD {
+.book {
+  --glide: cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  width: 112px;
   transform-style: preserve-3d;
-  transform-origin: center;
 }
 
-.bookThreeD:before {
-  background-image: linear-gradient(
-    90deg,
-    #fff 40%,
-    #f6f6f6 0,
-    #f6f6f6 50%,
-    #fff 0,
-    #fff 90%,
-    #f6f6f6 0,
-    #f6f6f6
-  );
-  background-size: 3px 3px;
-  transform: translateY(0) translateX(0) translateZ(0) rotateY(-90deg);
+.book-cover {
+  position: relative;
+  border-radius: 2px 4px 4px 2px;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+  transform-origin: left;
+}
+
+/* First page, just behind the cover. The left edge darkens into the hinge. */
+.book-page {
+  position: absolute;
+  inset: 2px 2px 2px 0;
+  background: linear-gradient(90deg, #d6d3cb, #faf9f5 35%);
+  transform: translateZ(-1px);
+}
+
+/* Page edges: a strip hinged on the right that folds back by the thickness. */
+.book-edge {
+  position: absolute;
+  inset: 2px 2px 2px auto;
+  width: var(--book-depth);
+  background: repeating-linear-gradient(90deg, #f4f2ec 0 2px, #d9d6cd 2px 3px);
+  transform: translateZ(-1px) rotateY(-90deg);
   transform-origin: right;
-  width: var(--book-height, 30px);
 }
 
-.bookThreeD:after {
-  background-image: linear-gradient(
-    0deg,
-    #f6f6f6 40%,
-    #eaeaed 0,
-    #eaeaed 50%,
-    #f6f6f6 0,
-    #f6f6f6 90%,
-    #eaeaed 0,
-    #eaeaed
-  );
-  background-size: 4px 4px;
-  transform: translateY(0) translateX(0) translateZ(0) rotateX(-90deg);
-  transform-origin: top;
-  height: var(--book-height, 30px);
+.book-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 2px 4px 4px 2px;
+  background: #374151;
+  box-shadow: 0 12px 22px -6px rgb(0 0 0 / 0.45);
+  transform: translateZ(calc(var(--book-depth) * -1 - 1px));
 }
 
-/* Same reveal on keyboard focus; the card itself is the link. */
-.bookPerspectiveContainer:hover .bookThreeD,
-.bookPerspectiveContainer:focus-visible .bookThreeD {
-  transform: rotateX(80deg) rotate(45deg) scale(0.75);
+.book-link {
+  opacity: 0;
+  translate: 0 6px;
 }
 
-.bookPerspectiveContainer:hover .bookMetaText,
-.bookPerspectiveContainer:focus-visible .bookMetaText {
+.book-card:focus-visible .book {
+  transform: translateY(-8px) rotateY(-26deg);
+}
+.book-card:focus-visible .book-cover {
+  transform: rotateY(-20deg);
+}
+.book-card:focus-visible .book-link {
   opacity: 1;
-  transform: translateY(0);
+  translate: 0 0;
+}
+
+/* Hover-only devices, so a tap doesn't leave a card stuck open. */
+@media (hover: hover) {
+  .book-card:hover .book {
+    transform: translateY(-8px) rotateY(-26deg);
+  }
+  .book-card:hover .book-cover {
+    transform: rotateY(-20deg);
+  }
+  .book-card:hover .book-link {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .book {
+    transition: transform 600ms var(--glide);
+  }
+  .book-cover {
+    transition: transform 750ms var(--glide);
+  }
+  .book-link {
+    transition:
+      opacity 260ms ease-out,
+      translate 450ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
 }

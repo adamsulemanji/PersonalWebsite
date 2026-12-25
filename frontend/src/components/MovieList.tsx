@@ -13,6 +13,7 @@ export interface Movie {
   rating?: string;
   director?: string[];
   review?: string;
+  release_year?: string;
 }
 
 const DISK_STYLES = ['disk-cd', 'disk-bluray'];
@@ -32,14 +33,41 @@ function hashString(value: string) {
   return Math.abs(hash);
 }
 
+// The feed fills gaps with placeholder text; treat those as missing.
+const realReview = (review?: string) =>
+  review && !/^Watched on \w+day \w+ \d{1,2}, \d{4}\.$/.test(review)
+    ? review
+    : undefined;
+const realDirectors = (director: string[] = []) =>
+  director.filter((name) => name !== 'Unknown Director');
+
+function Rating({ stars }: { stars: string }) {
+  const score =
+    (stars.match(/★/g)?.length ?? 0) + (stars.includes('½') ? 0.5 : 0);
+  return (
+    <p
+      role='img'
+      aria-label={`Rated ${score} out of 5`}
+      className='mt-1.5 text-sm leading-none tracking-wide text-main'
+    >
+      {stars}
+    </p>
+  );
+}
+
 function MovieItem({
   title,
   letterboxd_url,
   poster_url,
   rating,
   director,
-  review,
+  review: rawReview,
+  release_year,
 }: Movie) {
+  const review = realReview(rawReview);
+  const credits = [release_year, realDirectors(director).join(', ')]
+    .filter(Boolean)
+    .join(' · ');
   const seed = hashString(letterboxd_url || title);
   const discColorClass = `disc-color-${seed % DISC_COLOR_COUNT}`;
   const diskStyle = DISK_STYLES[seed % DISK_STYLES.length];
@@ -49,7 +77,7 @@ function MovieItem({
       href={letterboxd_url}
       target='_blank'
       rel='noopener noreferrer'
-      className='movie-card relative z-0 mb-6 block h-full w-full cursor-pointer rounded-xl hover:z-10'
+      className='movie-card mb-6 block h-full w-full rounded-xl'
       {...analyticsAttributes('movie_clicked', { label: title })}
     >
       <div className='flex items-start gap-4 rounded-lg border border-gray-200 bg-gray-100 p-4 dark:border-gray-700 dark:bg-gray-800 sm:hidden'>
@@ -62,16 +90,12 @@ function MovieItem({
         />
         <div className='min-w-0 text-sm'>
           <p className='font-bold text-gray-900 dark:text-gray-100'>{title}</p>
-          {rating && (
-            <p className='mt-2 text-gray-700 dark:text-gray-200'>
-              Rating: {rating}
+          {credits && (
+            <p className='mt-1 text-xs text-gray-600 dark:text-gray-300'>
+              {credits}
             </p>
           )}
-          {director && director.length > 0 && (
-            <p className='mt-1 text-gray-700 dark:text-gray-200'>
-              Directors: {director.join(', ')}
-            </p>
-          )}
+          {rating && <Rating stars={rating} />}
           {review && (
             <p className='mt-2 line-clamp-4 text-xs italic text-gray-600 dark:text-gray-300'>
               &ldquo;{review}&rdquo;
@@ -80,37 +104,33 @@ function MovieItem({
         </div>
       </div>
 
-      <div className='music-item group relative hidden w-full items-center overflow-visible rounded-lg border border-gray-200 bg-gray-100 px-10 py-16 dark:border-gray-700 dark:bg-gray-800 sm:flex lg:px-16 lg:py-24'>
-        <div className='album-container'>
-          <div className='album-wrap'>
-            <div
-              className='album'
-              style={{ backgroundImage: `url(${poster_url})` }}
-            >
-              {review && (
-                <div className='review-overlay flex h-full w-full items-center justify-center bg-black bg-opacity-75 opacity-0 group-hover:opacity-100'>
-                  <p className='max-h-full overflow-y-auto p-2 text-center text-xs italic text-white'>
-                    &ldquo;{review}&rdquo;
-                  </p>
-                </div>
-              )}
-            </div>
-            <div className={`disk ${discColorClass} ${diskStyle}`}>
-              <div className='disk__inside'></div>
-            </div>
+      <div className='movie-frame hidden justify-center rounded-xl border border-gray-200 bg-gray-100 py-10 dark:border-gray-700 dark:bg-gray-800 sm:flex'>
+        <div className='movie-art'>
+          <div className={`disk ${discColorClass} ${diskStyle}`} />
+          <div
+            className='poster'
+            style={{ backgroundImage: `url(${poster_url})` }}
+          >
+            {review && (
+              <div className='poster-review'>
+                <p className='line-clamp-[9] text-xs italic leading-snug text-white'>
+                  &ldquo;{review}&rdquo;
+                </p>
+              </div>
+            )}
           </div>
         </div>
       </div>
-      <div className='mt-4 hidden text-xs sm:block'>
-        <p className='font-bold text-gray-900 dark:text-gray-100'>{title}</p>
-        {rating && (
-          <p className='text-gray-700 dark:text-gray-200'>Rating: {rating}</p>
-        )}
-        {director && director.length > 0 && (
-          <p className='text-gray-700 dark:text-gray-200'>
-            Directors: {director.join(', ')}
+      <div className='mt-3 hidden sm:block'>
+        <p className='line-clamp-2 text-sm font-bold leading-snug text-gray-900 dark:text-gray-100'>
+          {title}
+        </p>
+        {credits && (
+          <p className='mt-0.5 line-clamp-2 text-xs text-gray-600 dark:text-gray-300'>
+            {credits}
           </p>
         )}
+        {rating && <Rating stars={rating} />}
       </div>
     </a>
   );
@@ -179,6 +199,7 @@ export default function MovieList() {
           rating={movie.rating}
           director={movie.director}
           review={movie.review}
+          release_year={movie.release_year}
         />
       ))}
     </div>

@@ -292,6 +292,13 @@ Use native CSS animations and transitions.
 - The accent tick glides between sections. Hover or focus reveals one label.
   Reduced motion disables both transitions and smooth anchor scrolling.
 - **Hover**: subtle lift on project cards (`hover:-translate-y-1`), image scale.
+- **Movies**: the poster slides aside, its disc glides out spinning, and the review
+  fades in over the bottom of the poster.
+- **Books**: the book turns to show its pages while the cover swings ajar.
+- Object motion (movies, books) uses `cubic-bezier(0.22, 1, 0.36, 1)` over
+  550–750ms, and only `transform`/`translate`/`rotate`/`opacity`. Put `transition`
+  and `animation` inside `prefers-reduced-motion: no-preference`; the hover state
+  itself still applies, without the movement.
 - **Carousel**: horizontal slide via CSS keyframes.
 
 Avoid springy UI everywhere, parallax, animated gradients, or long chained sequences.

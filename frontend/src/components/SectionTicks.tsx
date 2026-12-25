@@ -2,18 +2,19 @@
 
 import { useEffect, useRef, useState } from 'react';
 
+// Keep in page order (see HomePage): tracking walks these top to bottom.
 const sections = [
   'Intro',
   'Now',
   'About',
   'Experience',
   'Pictures',
-  'Projects',
-  'Writing',
   'Updates',
-  'Books',
   'Movies',
   'Running',
+  'Books',
+  'Writing',
+  'Projects',
 ];
 
 const ids = sections.map((title) => `section-${title.toLowerCase()}`);
