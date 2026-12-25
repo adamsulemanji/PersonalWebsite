@@ -169,14 +169,14 @@ export default function HomePage() {
           <Books />
         </Section>
 
-        {/* Writing */}
-        <Section title='Writing' subtitle='Occasional notes and essays'>
-          <Writing />
-        </Section>
-
         {/* Projects */}
         <Section title='Projects' subtitle="Things I've built">
           <Projects />
+        </Section>
+
+        {/* Writing */}
+        <Section title='Writing' subtitle='Occasional notes and essays'>
+          <Writing />
         </Section>
       </div>
     </div>

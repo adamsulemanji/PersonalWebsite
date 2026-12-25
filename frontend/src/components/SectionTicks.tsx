@@ -13,8 +13,8 @@ const sections = [
   'Movies',
   'Running',
   'Books',
-  'Writing',
   'Projects',
+  'Writing',
 ];
 
 const ids = sections.map((title) => `section-${title.toLowerCase()}`);
