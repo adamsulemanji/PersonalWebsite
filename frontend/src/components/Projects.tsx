@@ -50,7 +50,7 @@ function VisitLink({ project }: { project: Project }) {
 
 function ProjectCard({ project }: { project: Project }) {
   return (
-    <article className='group relative overflow-hidden rounded-xl border border-gray-200 bg-gray-100 text-gray-900 shadow-md dark:border-gray-700 dark:bg-gray-800 dark:text-white lg:h-80 lg:shadow-lg lg:transition lg:duration-300 lg:focus-within:-translate-y-1 lg:hover:-translate-y-1'>
+    <article className='group relative overflow-hidden rounded-xl border border-gray-200 bg-gray-100 text-gray-900 shadow-md dark:border-gray-700 dark:bg-gray-800 dark:text-white lg:h-[21.5rem] lg:shadow-lg lg:transition lg:duration-300 lg:focus-within:-translate-y-1 lg:hover:-translate-y-1'>
       <div className='lg:absolute lg:inset-0 lg:transition-transform lg:duration-500 lg:ease-out lg:group-focus-within:-translate-y-2/3 lg:group-hover:-translate-y-2/3'>
         <div className='relative aspect-[16/10] lg:mx-4 lg:mt-4 lg:aspect-auto lg:h-[calc(66.667%-2rem)]'>
           <Image
@@ -61,7 +61,7 @@ function ProjectCard({ project }: { project: Project }) {
             className='object-cover lg:rounded-2xl lg:shadow-md'
           />
         </div>
-        <div className='px-4 pt-4 lg:pt-8'>
+        <div className='px-4 pt-4'>
           <h3 className='text-lg font-bold'>{project.title}</h3>
           <CategoryPills project={project} />
         </div>
