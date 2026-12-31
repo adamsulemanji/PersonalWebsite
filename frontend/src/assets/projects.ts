@@ -64,11 +64,12 @@ export const projects: Project[] = [
   },
   {
     title: 'BANANAS',
-    description: 'Banagrams for online multiplayer for my friends and I',
+    description:
+      'Online Bananagrams for my friends and me. Race up to 8 players live, or take on the daily puzzle.',
     date: 'April 2025 - Present',
     url: 'https://bananas.adamsulemanji.com/',
-    image: '/images/river.webp',
-    categories: ['websockets', 'cursor', 'react-dnd'],
+    image: '/images/bananas.webp',
+    categories: ['websockets', 'serverless', 'next.js'],
     color: 'banana',
   },
   {
