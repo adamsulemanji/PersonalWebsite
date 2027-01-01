@@ -73,6 +73,16 @@ export const projects: Project[] = [
     color: 'banana',
   },
   {
+    title: 'Anki Add-ons',
+    description:
+      'A pixel-art greenhouse that grows as you study (my take on Anki Flower Garden by Skyfox-io), plus quiet automatic syncing.',
+    date: 'December 2026 - Present',
+    url: 'https://github.com/adamsulemanji/anki-addons',
+    image: '/images/ankiaddons.webp',
+    categories: ['python', 'anki', 'pixel art'],
+    color: 'green',
+  },
+  {
     title: 'Model Customization through AI Agents',
     description:
       'Democratizing model customization through AI agents and evaluation ',
