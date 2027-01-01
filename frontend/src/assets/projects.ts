@@ -43,16 +43,6 @@ export const projects: Project[] = [
     color: 'green',
   },
   {
-    title: 'Course Monitoring',
-    description:
-      'A course monitoring tool for students about TAMU classes (unfortunately not available anymore)',
-    date: 'May 2022 - Present',
-    url: 'https://courses.adamsulemanji.com/',
-    image: '/images/coursemonitoring.webp',
-    categories: ['eventbridge', 'lambda', 'dynamodb'],
-    color: 'purple',
-  },
-  {
     title: 'Letterboxd Movie Scraper',
     description:
       'A movie scraper for most recent movies on letterboxd and of course its overengineered',
@@ -89,7 +79,7 @@ export const projects: Project[] = [
     url: 'https://aws.amazon.com/sagemaker/ai/model-customization/',
     date: 'October 2025 - Jan 2026',
     image: '/images/sagemaker.webp',
-    categories: [],
+    categories: ['sagemaker', 'ai agents', 'llms'],
     color: 'pink',
   },
 ];
